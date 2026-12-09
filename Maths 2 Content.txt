@@ -1,0 +1,52 @@
+Week 1
+ L1.1: Vectors
+ L1.2: Matrices
+ L1.3: Systems of Linear Equations 
+ L1.4: Determinants (part 1) 
+ L1.5: Determinants (part 2) 
+
+Week 2 
+ L2.1 Determinants (part 3) 
+ L2.2 Cramer's Rule 
+ L2.3 Solutions to a system of linear equations with an invertible coefficient matrix 
+ L2.4 The echelon form 
+ L2.5 Row reduction 
+ L2.6 The Gaussian elimination method 
+
+week 3
+ L3.1 Introduction to vector spaces 
+ L3.2 Some properties of vector spaces 
+ L3.3 Linear dependence 
+ L3.4 Linear independence - Part 1 
+ L3.5 Linear independence - Part 2
+
+Week 4 
+ L4.1 What is a basis for a vector space? 
+ L4.2 Finding bases for vector spaces 
+ L4.3: What is the rank/dimension for a vector space 
+ L4.4: Rank and dimension using Gaussian elimination 
+
+Week 5
+ L5.1: The null space of a matrix : finding nullity and a basis - Part 1 
+ L5.2: The null space of a matrix : finding nullity and a basis - Part 2 
+ L5.3: What is a linear mapping - Part 1 
+ L5.4: What is a linear mapping - Part 2 
+ L5.5: What is a linear transformation 
+
+Week 6 
+ L6.1: Linear transformations, ordered bases and matrices 
+ L6.2: Image and kernel of linear transformations 
+ L6.3: Examples of  finding bases for the kernel and image of a linear transformation 
+
+Week 7 
+ L7.1: Equivalence and similarity of matrices 
+ L7.2: Affine subspaces and affine mappings 
+ L7.3: Lengths and angles 
+ L7.4: Inner products and norms on a vector space 
+
+Week 8 
+ L8.1: Orthgonality and linear independence 
+ L8.2: What is an orthonormal basis? 
+ L8.3: Projections using inner products 
+ L8.4: The Gram-Schmidt process 
+ L8.5: Orthogonal transformations and rotations 

@@ -1,0 +1,67 @@
+Week 1
+ L1.1: Joint PMF of two discrete random variables 
+ L1.2: Marginal PMF of discrete random variables 
+ L1.3: Conditional distribution of one random variable given another 
+ L1.4: Examples on joint, marginal and conditional probabilities 
+ L1.5: Joint PMF of more than two discrete random variable 
+ L1.6: Marginal PMF of multiple discrete random variable 
+ L1.7: Conditioning with multiple discrete random variables 
+
+Week 2
+ L2.1: Independence of two random variables 
+ L2.2: Independence of multiple random variables 
+ L2.3: Visualizing functions of one random variables, one-to-one,many-to-one functions 
+ L2.5: Examples on functions of one random variables 
+ L2.6: Introduction to functions of two random variables 
+ L2.7: Visualizing functions of two random variables 
+ L2.8: Sum of two random variables 
+ L2.9: Maximum of two random variables 
+ L2.10: Functions of random variables 
+ L2.11: Minimum and maximum of two random variables 
+
+Week 3 
+ L3.1: Expected value of random variable 
+ L3.2: Properties of expected value  
+ L3.3: Simulation of expected value using Python 
+ L3.4: Variance and standard deviation 
+ L3.5: Covariance and its properties 
+ L3.6: Correlation coefficient 
+ L3.7: Bounds in probabilities using mean and variance 
+
+Week 4 
+ L4.2: Cumulative distribution function 
+ L4.3: Approximation of CDF from discrete to continuous 
+ L4.4: General random variables and continuous random variables 
+ L4.5: Probability density function 
+ L4.6: Common distributions 
+ L4.7: Illustration in Colab 
+
+Week 5
+ L5.1: Functions of a continuous random variable  
+ L5.2: Expectations of continuous random variable 
+ L5.4: Joint distributions: discrete and continuous 
+
+Week 6
+ L6.1: Jointly continuous random variables 
+ L6.2: Marginal densities 
+ L6.3: Independence 
+ L6.4: Conditional density 
+ L6.5: From data to distribution 
+ L6.6: Summarizing data and plotting 1D/2D histograms in Colab 
+
+Week 7 
+ L7.1: Statistics from i.i.d. samples 
+ L7.2: Empirical distribution and descriptive statistics 
+ L7.3: Illustrations with data 
+ L7.4 - Sum of independent random variables I 
+
+
+Week 8 
+ L8.1 - Moment Generating functions 
+ L8.2 - Central Limit Theorem 
+ L8.3 - Distribution, properties and connections 
+ L8.4 - Descriptive statistics of normal samples 
+
+
+
+
