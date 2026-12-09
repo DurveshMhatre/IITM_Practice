@@ -266,7 +266,7 @@ def _streak_and_today(db: Session, course_id: str | None = None) -> tuple[int, i
         streak += 1
         cursor -= timedelta(days=1)
 
-    q_today = db.query(QuestionAttempt).filter(func.date(QuestionAttempt.attempted_at) == today.isoformat())
+    q_today = db.query(QuestionAttempt).filter(func.date(QuestionAttempt.attempted_at) == today)
     if course_id:
         q_today = q_today.join(Question, QuestionAttempt.question_id == Question.id).join(
             Week, Question.week_id == Week.id
@@ -277,7 +277,7 @@ def _streak_and_today(db: Session, course_id: str | None = None) -> tuple[int, i
     for offset in range(13, -1, -1):
         day = today - timedelta(days=offset)
         day_attempts = db.query(QuestionAttempt).filter(
-            func.date(QuestionAttempt.attempted_at) == day.isoformat()
+            func.date(QuestionAttempt.attempted_at) == day
         )
         if course_id:
             day_attempts = day_attempts.join(Question, QuestionAttempt.question_id == Question.id).join(
@@ -1157,7 +1157,7 @@ def get_flashcard_stats(course_id: str | None = Query(default=None), db: Session
         base = base.join(Week, Flashcard.week_id == Week.id).filter(Week.course_id == course_id)
     total = base.count()
     due = base.filter(Flashcard.next_review_date <= today).count()
-    review_query = db.query(FlashcardReview).filter(func.date(FlashcardReview.reviewed_at) == today.isoformat())
+    review_query = db.query(FlashcardReview).filter(func.date(FlashcardReview.reviewed_at) == today)
     if course_id:
         review_query = review_query.join(Flashcard, FlashcardReview.flashcard_id == Flashcard.id).join(
             Week, Flashcard.week_id == Week.id

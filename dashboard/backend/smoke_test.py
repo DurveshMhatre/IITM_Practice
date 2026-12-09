@@ -94,22 +94,48 @@ def main() -> None:
 
     maths = client.get("/api/questions", params={"course_id": "maths2", "limit": 1000}).json()
     stats = client.get("/api/questions", params={"course_id": "stats2", "limit": 1000}).json()
-    check("course filter maths", len(maths) == 63, str(len(maths)))
-    check("course filter stats", len(stats) == 63, str(len(stats)))
+    course_meta = {c["id"]: c for c in client.get("/api/courses").json()}
+    check(
+        "course filter maths",
+        len(maths) == min(course_meta["maths2"]["question_count"], 1000),
+        f"{len(maths)} != {course_meta['maths2']['question_count']}",
+    )
+    check(
+        "course filter stats",
+        len(stats) == min(course_meta["stats2"]["question_count"], 1000),
+        f"{len(stats)} != {course_meta['stats2']['question_count']}",
+    )
     check("no cross-course leakage", all(q["course_id"] == "maths2" for q in maths))
     check("no hints in list payload", all("hint_1_concept" not in q for q in maths))
     check("no solution in list payload", all("solution_steps_json" not in q for q in maths))
 
+    weeks_payload = client.get("/api/courses/maths2/weeks").json()
+    expected_quiz1 = sum(w["question_count"] for w in weeks_payload if w["week_number"] <= 4)
     quiz1 = client.get(
         "/api/questions", params={"course_id": "maths2", "weeks": "1,2,3,4", "limit": 1000}
     ).json()
-    check("week block filter", len(quiz1) == 23, str(len(quiz1)))
+    check("week block filter", len(quiz1) == expected_quiz1, f"{len(quiz1)} != {expected_quiz1}")
 
-    weeks_payload = client.get("/api/courses/maths2/weeks").json()
     check("week mastery metadata", len(weeks_payload) == 12 and "mastery_percent" in weeks_payload[0])
     check("week topics", len(weeks_payload[1]["topics"]) >= 3)
 
     target = maths[0]
+
+    # Pick a simple numeric question straight from the content pack so the
+    # "correct answer" check does not depend on question ordering.
+    from ingest_data import QUESTIONS
+
+    def _plain_number(value: object) -> bool:
+        text = str(value).strip().lstrip("+-")
+        return text.replace(".", "", 1).isdigit()
+
+    numeric = next(
+        p
+        for p in QUESTIONS["maths2"]
+        if p["question_type"] == "numeric"
+        and p.get("accepted_answers")
+        and _plain_number(p["accepted_answers"][0])
+    )
     hint = client.post(f"/api/questions/{target['id']}/reveal-hint", json={"hint_level": 1})
     check("hint reveal", hint.status_code == 200 and bool(hint.json()["content"]))
     check("hint does not leak solution", "solution_steps_json" not in hint.json())
@@ -123,7 +149,12 @@ def main() -> None:
 
     right = client.post(
         "/api/eval/check-answer",
-        json={"question_id": target["id"], "user_input": "5", "input_type": "numeric", "hints_revealed": 0},
+        json={
+            "question_id": numeric["id"],
+            "user_input": str(numeric["accepted_answers"][0]),
+            "input_type": "numeric",
+            "hints_revealed": 0,
+        },
     )
     check("right answer accepted", right.status_code == 200 and right.json()["is_correct"] is True)
 
