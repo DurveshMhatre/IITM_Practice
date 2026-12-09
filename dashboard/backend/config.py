@@ -53,12 +53,12 @@ EXAM_DATES: dict[str, date] = {
 }
 
 CORS_ORIGINS = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.getenv(
         "IITM_CORS_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
     ).split(",")
-    if origin.strip()
+    if origin.strip().rstrip("/")
 ]
 
 # Weekly target used by the dashboard's daily counter.
