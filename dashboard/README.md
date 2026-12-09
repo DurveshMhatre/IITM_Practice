@@ -129,3 +129,38 @@ dashboard/
         ├── utils/katex.tsx    # KaTeX math rendering engine
         └── components/        # Navbar, Sidebar, PracticeArena, Flashcards, etc.
 ```
+
+---
+
+## ☁️ Deployment (Vercel + Render + Neon)
+
+| Where | Setting | Value |
+| :--- | :--- | :--- |
+| **Vercel** (frontend) | Root directory | `dashboard/frontend` |
+| | Build command | `npm run build` |
+| | Output directory | `dist` |
+| | Env var | `VITE_API_URL` = `https://<your-render-service>.onrender.com` |
+| **Render** (backend) | Root directory | `dashboard/backend` |
+| | Build command | `pip install -r requirements.txt` |
+| | Start command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| **Neon** (database) | Connection string | Paste into Render as `DATABASE_URL` |
+
+### Render environment variables
+
+```text
+DATABASE_URL=postgresql://USER:PASSWORD@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require
+IITM_CORS_ORIGINS=https://your-app.vercel.app
+IITM_AUTO_SEED=true
+# optional
+GROQ_API_KEY=...
+IITM_QUIZ1_DATE=2027-01-24
+IITM_QUIZ2_DATE=2027-03-07
+IITM_ENDTERM_DATE=2027-04-25
+IITM_DAILY_TARGET=20
+```
+
+Notes:
+- `VITE_API_URL` is baked in at **build time** — set it, then redeploy on Vercel. No trailing slash.
+- `IITM_CORS_ORIGINS` must contain the exact Vercel origin(s), comma-separated.
+- On first boot against an empty Neon database, the app seeds the curated 126 questions / 108 flashcards automatically (disable with `IITM_AUTO_SEED=false`).
+- Use Neon's **direct** connection string for a long-running Render service; the pooled (`-pooler`) string is meant for serverless functions. `sslmode=require` is added automatically if missing.

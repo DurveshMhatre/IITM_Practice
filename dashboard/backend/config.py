@@ -22,6 +22,11 @@ try:
 except Exception:  # pragma: no cover - dotenv is optional
     pass
 
+# Neon / managed Postgres connection string. When set, it takes precedence over
+# the local SQLite file. Neon's "pooled" or "direct" connection string both work.
+DATABASE_URL = (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or "").strip()
+
+# Local SQLite fallback used when DATABASE_URL is not set.
 DB_PATH = os.getenv("IITM_DB_PATH", os.path.join(BASE_DIR, "data", "iitm_mastery.db"))
 
 # Answer checking

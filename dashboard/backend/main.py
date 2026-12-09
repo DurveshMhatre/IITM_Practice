@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import random
 import re
 from datetime import date, datetime, timedelta
@@ -64,6 +65,49 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.on_event("startup")
+def _auto_seed_empty_database() -> None:
+    """Populate a fresh database (e.g. a brand-new Neon instance) on first boot.
+
+    Runs in a background thread so the server binds its port immediately.
+    Set IITM_AUTO_SEED=false to disable. Existing databases are left untouched.
+    """
+    if os.getenv("IITM_AUTO_SEED", "true").strip().lower() in {"0", "false", "no", "off"}:
+        return
+
+    import threading
+
+    threading.Thread(target=_seed_if_empty, name="auto-seed", daemon=True).start()
+
+
+def _seed_if_empty() -> None:
+    try:
+        from database import SessionLocal
+
+        db = SessionLocal()
+        try:
+            empty = db.query(Question).count() == 0
+        finally:
+            db.close()
+        if not empty:
+            return
+
+        import ingest_data as ing
+
+        ing.Base.metadata.create_all(bind=ing.engine)
+        ing.run_migrations()
+        ing.seed_week_one(ing.SessionLocal())
+        db = ing.SessionLocal()
+        try:
+            ing.seed_curated(db)
+            ing.prune_obsolete(db)
+        finally:
+            db.close()
+        print("[auto-seed] curated content loaded into an empty database")
+    except Exception as exc:  # pragma: no cover - startup must never crash
+        print(f"[auto-seed] skipped: {exc}")
+
 
 DIAGNOSTIC_CATEGORIES = {
     "calculation_slip",
