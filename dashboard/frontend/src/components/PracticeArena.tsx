@@ -51,6 +51,19 @@ const STATUS_LABELS: Record<QuestionStatus, string> = {
   mastered: 'Mastered',
 }
 
+function practiceStateKey(course: CourseId, week: number | null, topic: string | null, filter: QuestionFilter) {
+  return `iitm-practice:${course}:${week ?? 'all'}:${topic ?? 'all'}:${filter}`
+}
+
+function readPracticeState(key: string): { questionId?: string; index?: number; userInput?: string; questionOrder?: string[] } | null {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null')
+    return saved && typeof saved === 'object' ? saved : null
+  } catch {
+    return null
+  }
+}
+
 export function PracticeArena({
   course,
   selectedWeek,
@@ -74,8 +87,10 @@ export function PracticeArena({
   const [statusMessage, setStatusMessage] = useState('')
   const [rollingWeek, setRollingWeek] = useState(false)
   const [archivingReattempt, setArchivingReattempt] = useState(false)
+  const [loadedSessionKey, setLoadedSessionKey] = useState<string | null>(null)
   const startedAt = useRef(Date.now())
   const questionIdRef = useRef<string | null>(null)
+  const sessionKey = practiceStateKey(course, selectedWeek, selectedTopic, filter)
 
   const question = questions[currentIdx] ?? null
 
@@ -92,9 +107,27 @@ export function PracticeArena({
     getQuestions(params)
       .then(data => {
         if (cancelled) return
-        setQuestions(data)
-        const focusIndex = focusQuestionId ? data.findIndex(item => item.id === focusQuestionId) : -1
-        setCurrentIdx(focusIndex >= 0 ? focusIndex : 0)
+        const saved = focusQuestionId ? null : readPracticeState(sessionKey)
+        const questionsById = new Map(data.map(item => [item.id, item]))
+        const savedOrder = Array.isArray(saved?.questionOrder)
+          ? saved.questionOrder.filter((id): id is string => typeof id === 'string')
+          : null
+        const orderedData = savedOrder?.length === data.length && savedOrder.every(id => questionsById.has(id))
+          ? savedOrder.map(id => questionsById.get(id)!)
+          : data
+        const savedIndex = Number.isInteger(saved?.index) ? saved.index as number : 0
+        const savedQuestionIndex = saved?.questionId
+          ? orderedData.findIndex(item => item.id === saved.questionId)
+          : -1
+        const resumeIndex = savedQuestionIndex >= 0
+          ? savedQuestionIndex
+          : Math.min(Math.max(savedIndex, 0), Math.max(orderedData.length - 1, 0))
+        questionIdRef.current = !focusQuestionId && orderedData[resumeIndex] ? orderedData[resumeIndex].id : null
+        setQuestions(orderedData)
+        const focusIndex = focusQuestionId ? orderedData.findIndex(item => item.id === focusQuestionId) : -1
+        setCurrentIdx(focusIndex >= 0 ? focusIndex : resumeIndex)
+        setUserInput(!focusQuestionId && savedQuestionIndex >= 0 && typeof saved?.userInput === 'string' ? saved.userInput : '')
+        setLoadedSessionKey(sessionKey)
       })
       .catch(() => {
         if (!cancelled) setQuestions([])
@@ -105,7 +138,21 @@ export function PracticeArena({
     return () => {
       cancelled = true
     }
-  }, [course, selectedWeek, selectedTopic, filter, focusQuestionId])
+  }, [course, selectedWeek, selectedTopic, filter, focusQuestionId, sessionKey])
+
+  useEffect(() => {
+    if (loading || loadedSessionKey !== sessionKey || focusQuestionId) return
+    try {
+      window.localStorage.setItem(sessionKey, JSON.stringify({
+        questionId: question?.id,
+        index: currentIdx,
+        userInput,
+        questionOrder: questions.map(item => item.id),
+      }))
+    } catch {
+      // The dashboard remains usable when browser storage is unavailable.
+    }
+  }, [sessionKey, loadedSessionKey, loading, focusQuestionId, question?.id, currentIdx, userInput, questions])
 
   useEffect(() => {
     if (!question) return

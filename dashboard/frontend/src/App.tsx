@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ThemeProvider } from './context/ThemeContext'
 import { CourseProvider, useCourse } from './context/CourseContext'
 import { Navbar } from './components/Navbar'
@@ -17,17 +17,45 @@ import type { Tool } from './components/ToolsPanel'
 import { AITutorDrawer } from './components/AITutorDrawer'
 import type { Mode, Question, QuestionFilter } from './types'
 
+const APP_STATE_KEY = 'iitm-dashboard-app-state'
+const MODES: Mode[] = ['practice', 'flashcards', 'drill', 'daily', 'saved', 'archive', 'mock', 'mistakes', 'tools']
+const FILTERS: QuestionFilter[] = ['all', 'pyq', 'unsolved', 'mastered', 'mistakes', 'hinted']
+
+function readAppState() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(APP_STATE_KEY) ?? 'null')
+    if (!saved || typeof saved !== 'object') return null
+    return {
+      mode: MODES.includes(saved.mode) ? saved.mode as Mode : 'practice',
+      selectedWeek: Number.isInteger(saved.selectedWeek) ? saved.selectedWeek as number : null,
+      selectedTopic: typeof saved.selectedTopic === 'string' ? saved.selectedTopic : null,
+      filter: FILTERS.includes(saved.filter) ? saved.filter as QuestionFilter : 'all',
+    }
+  } catch {
+    return null
+  }
+}
+
 function AppContent() {
   const { course, setCourse } = useCourse()
-  const [mode, setMode] = useState<Mode>('practice')
-  const [selectedWeek, setSelectedWeek] = useState<number | null>(null)
-  const [selectedTopic, setSelectedTopic] = useState<string | null>(null)
-  const [filter, setFilter] = useState<QuestionFilter>('all')
+  const [initialState] = useState(readAppState)
+  const [mode, setMode] = useState<Mode>(initialState?.mode ?? 'practice')
+  const [selectedWeek, setSelectedWeek] = useState<number | null>(initialState?.selectedWeek ?? null)
+  const [selectedTopic, setSelectedTopic] = useState<string | null>(initialState?.selectedTopic ?? null)
+  const [filter, setFilter] = useState<QuestionFilter>(initialState?.filter ?? 'all')
   const [focusQuestionId, setFocusQuestionId] = useState<string | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const [toolRequest, setToolRequest] = useState<Tool>('scratchpad')
   const [aiOpen, setAiOpen] = useState(false)
   const [aiQuestion, setAiQuestion] = useState<Question | null>(null)
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(APP_STATE_KEY, JSON.stringify({ mode, selectedWeek, selectedTopic, filter }))
+    } catch {
+      // The dashboard remains usable when browser storage is unavailable.
+    }
+  }, [mode, selectedWeek, selectedTopic, filter])
 
   const bump = () => setRefreshKey(value => value + 1)
 
