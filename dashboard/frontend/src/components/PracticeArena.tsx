@@ -115,9 +115,11 @@ export function PracticeArena({
         const orderedData = savedOrder?.length === data.length && savedOrder.every(id => questionsById.has(id))
           ? savedOrder.map(id => questionsById.get(id)!)
           : data
-        const savedIndex = Number.isInteger(saved?.index) ? saved.index as number : 0
-        const savedQuestionIndex = saved?.questionId
-          ? orderedData.findIndex(item => item.id === saved.questionId)
+        const savedQuestionId = saved?.questionId
+        const savedIndexValue = saved?.index
+        const savedIndex = Number.isInteger(savedIndexValue) ? savedIndexValue as number : 0
+        const savedQuestionIndex = savedQuestionId
+          ? orderedData.findIndex(item => item.id === savedQuestionId)
           : -1
         const resumeIndex = savedQuestionIndex >= 0
           ? savedQuestionIndex
